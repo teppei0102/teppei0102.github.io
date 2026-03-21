@@ -16,20 +16,25 @@ author_profile: true
 {% include base_path %}
 
 <!-- New style rendering if publication categories are defined -->
+<!-- Do not use `for x in site.publication_category`: Jekyll/Liquid may yield only keys,
+     and `key | first` becomes the first *character* — breaks `where: "category", cat_key`.
+     Reference _config keys explicitly + `where` (Liquid 4 has no `continue`). -->
 {% if site.publication_category %}
-  {% for category in site.publication_category  %}
-    {% assign title_shown = false %}
-    {% for post in site.publications reversed %}
-      {% if post.category != category[0] %}
-        {% continue %}
-      {% endif %}
-      {% unless title_shown %}
-        <h2>{{ category[1].title }}</h2><hr />
-        {% assign title_shown = true %}
-      {% endunless %}
+  {% assign posts_journal = site.publications | where: "category", "manuscripts" %}
+  {% if posts_journal.size > 0 %}
+    <h2>{{ site.publication_category.manuscripts.title }}</h2><hr />
+    {% for post in posts_journal reversed %}
       {% include archive-single.html %}
     {% endfor %}
-  {% endfor %}
+  {% endif %}
+
+  {% assign posts_nonref = site.publications | where: "category", "non_refereed" %}
+  {% if posts_nonref.size > 0 %}
+    <h2>{{ site.publication_category.non_refereed.title }}</h2><hr />
+    {% for post in posts_nonref reversed %}
+      {% include archive-single.html %}
+    {% endfor %}
+  {% endif %}
 {% else %}
   {% for post in site.publications reversed %}
     {% include archive-single.html %}

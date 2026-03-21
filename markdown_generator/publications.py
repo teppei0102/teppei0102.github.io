@@ -22,8 +22,16 @@ EXIT_ERROR = 1
 # The expected layout of the CSV / TSV file
 HEADER_LEGACY  = ['pub_date', 'title', 'venue', 'excerpt', 'citation', 'url_slug', 'paper_url', 'slides_url']
 HEADER_UPDATED = ['pub_date', 'title', 'venue', 'excerpt', 'citation', 'url_slug', 'paper_url', 'slides_url', 'category']
+# Same as HEADER_UPDATED + abstract (full text on each paper's page only)
+HEADER_PUBLICATION = HEADER_UPDATED + ['abstract']
 # Google Scholar CSV export (Authors, Title, Publication, ...)
 HEADER_SCHOLAR = ['Authors', 'Title', 'Publication', 'Volume', 'Number', 'Pages', 'Year', 'Publisher']
+# Same as Scholar + optional Excerpt column (short blurb for publication list)
+HEADER_SCHOLAR_EXCERPT = HEADER_SCHOLAR + ['Excerpt']
+# + Abstract column (full abstract on individual publication page)
+HEADER_SCHOLAR_FULL = HEADER_SCHOLAR_EXCERPT + ['Abstract']
+# Optional explicit category: manuscripts (refereed) or non_refereed — overrides auto-detect
+HEADER_SCHOLAR_FULL_CAT = HEADER_SCHOLAR_EXCERPT + ['Abstract', 'Category']
 
 # YAML is very picky about how it takes a valid string, so we are replacing single and double quotes (and ampersands)
 # with their HTML encoded equivalents. This makes them look not so readable in raw format, but they are parsed and
@@ -46,13 +54,19 @@ def create_md(lines: list, layout: list):
         # Parse the YAML variables
         md = f"---\ntitle: \"{item[layout.index('title')]}\"\n"
         md += "collection: publications"
-        if len(layout) == len(HEADER_UPDATED):
+        if "category" in layout:
             md += f"\ncategory: {item[layout.index('category')]}"
         else:
             md += "\ncategory: manuscripts"
         md += f"\npermalink: /publication/{html_filename}"
         if len(str(item[layout.index('excerpt')])) > 5:
             md += f"\nexcerpt: '{html_escape(item[layout.index('excerpt')])}'"
+        if 'abstract' in layout:
+            abs_raw = str(item[layout.index('abstract')]).strip()
+            if abs_raw:
+                md += "\nabstract: |\n"
+                for line in abs_raw.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+                    md += f"  {line}\n"
         md += f"\ndate: {item[layout.index('pub_date')]}"
         md += f"\nvenue: '{html_escape(item[layout.index('venue')])}'"
         if len(str(item[layout.index('paper_url')])) > 5:
@@ -60,12 +74,13 @@ def create_md(lines: list, layout: list):
         md += f"\ncitation: '{html_escape(item[layout.index('citation')])}'"
         md += "\n---"
         
-        # Markdown description for individual page
+        # Markdown body (optional). Do NOT repeat "Recommended citation" here — it is
+        # already in YAML `citation` and rendered by _includes/archive-single.html and
+        # _layouts/single.html; duplicating it becomes the post excerpt and shows twice.
         if len(str(item[layout.index('paper_url')])) > 5:
             md += f"\n<a href='{item[layout.index('paper_url')]}'>Download paper here</a>\n"
         if len(str(item[layout.index('excerpt')])) > 5:
             md += f"\n{html_escape(item[layout.index('excerpt')])}\n"
-        md += f"\nRecommended citation: {item[layout.index('citation')]}"
         
         # Write the file
         md_filename = os.path.join("../_publications/", os.path.basename(md_filename))
@@ -85,10 +100,72 @@ def slugify(title: str) -> str:
     return (s[:100] if s else "paper")
 
 
+def authors_scholar_to_first_last(authors_str: str) -> str:
+    """Scholar export: 'Last, First; Last2, First2;' -> 'First Last, First2 Last2, ...'."""
+    if not authors_str or not authors_str.strip():
+        return authors_str
+    # Already converted (comma-separated without semicolons between authors)
+    if ";" not in authors_str:
+        return authors_str.strip()
+    parts = [p.strip() for p in authors_str.split(";") if p.strip()]
+    out = []
+    for p in parts:
+        if "," in p:
+            last, first = p.split(",", 1)
+            out.append(f"{first.strip()} {last.strip()}".strip())
+        else:
+            out.append(p)
+    return ", ".join(out)
+
+
+def infer_publication_category(pub: str) -> str:
+    """
+    manuscripts = refereed journal articles (PRD, MNRAS, JCAP, PRL, PASJ, Galaxies, ...).
+    non_refereed = arXiv-only listings, PoS / conference proceedings without journal.
+    """
+    p = (pub or "").lower()
+    if "arxiv preprint" in p or "arxiv e-print" in p or "arxiv e-prints" in p:
+        return "non_refereed"
+    if "pos" in p or ("proceedings" in p and "symposium" in p):
+        return "non_refereed"
+    return "manuscripts"
+
+
+def normalize_category_key(s: str) -> str:
+    s = (s or "").strip().lower().replace("-", "_")
+    if s in ("non_refereed", "nonrefereed", "unrefereed"):
+        return "non_refereed"
+    return "manuscripts"
+
+
+def abbreviate_authors_et_al(authors_str: str, min_count: int = 4) -> str:
+    """If there are min_count+ authors, show 'First Author, et al.' only."""
+    s = (authors_str or "").strip()
+    if not s:
+        return s
+    # Names joined with ", " as in "First Last, First Last, ..."
+    parts = [p.strip() for p in re.split(r",\s*", s) if p.strip()]
+    if len(parts) < min_count:
+        return s
+    # No period after "et al" — citation uses ". " between segments (avoids "et al..")
+    return f"{parts[0]}, et al"
+
+
 def scholar_row_to_updated(row: list) -> list:
-    """Convert one Google Scholar-style row to HEADER_UPDATED row."""
+    """Convert one Google Scholar-style row to HEADER_PUBLICATION row."""
+    excerpt_extra = ""
+    abstract_extra = ""
+    category_from_csv = ""
+    if len(row) >= 9:
+        excerpt_extra = row[8].strip()
+    if len(row) >= 10:
+        abstract_extra = row[9].strip()
+    if len(row) >= 11:
+        category_from_csv = row[10].strip()
+    row = row[:8]
     idx = {name: i for i, name in enumerate(HEADER_SCHOLAR)}
-    authors = row[idx["Authors"]].strip()
+    authors = authors_scholar_to_first_last(row[idx["Authors"]].strip())
+    authors = abbreviate_authors_et_al(authors)
     title = row[idx["Title"]].strip()
     pub = row[idx["Publication"]].strip()
     vol = row[idx["Volume"]].strip()
@@ -115,17 +192,23 @@ def scholar_row_to_updated(row: list) -> list:
         cite_bits.append(publisher)
     citation = ". ".join(cite_bits)
 
+    if category_from_csv:
+        pub_category = normalize_category_key(category_from_csv)
+    else:
+        pub_category = infer_publication_category(pub)
+
     url_slug = slugify(title)
     return [
         pub_date,
         title,
         venue,
-        "",
+        excerpt_extra,
         citation,
         url_slug,
         "",
         "",
-        "manuscripts",
+        pub_category,
+        abstract_extra,
     ]
 
 def read(filename: str) -> tuple[list, list]:
@@ -150,9 +233,16 @@ def read(filename: str) -> tuple[list, list]:
     if HEADER_LEGACY == header:
         layout = HEADER_LEGACY
     elif HEADER_UPDATED == header:
-        layout = HEADER_UPDATED
-    elif HEADER_SCHOLAR == header:
-        layout = HEADER_UPDATED
+        layout = HEADER_PUBLICATION
+        lines = [row + [""] for row in lines[1:]]
+        return lines, layout
+    elif (
+        HEADER_SCHOLAR == header
+        or HEADER_SCHOLAR_EXCERPT == header
+        or HEADER_SCHOLAR_FULL == header
+        or HEADER_SCHOLAR_FULL_CAT == header
+    ):
+        layout = HEADER_PUBLICATION
         data = lines[1:]
         seen_slugs: dict[str, int] = {}
         converted = []
@@ -172,7 +262,8 @@ def read(filename: str) -> tuple[list, list]:
         print(header, file=sys.stderr)
         print(
             "The header of the file does not match the expected format "
-            f"(expected {HEADER_LEGACY}, {HEADER_UPDATED}, or {HEADER_SCHOLAR})",
+            f"(expected {HEADER_LEGACY}, {HEADER_UPDATED}, {HEADER_SCHOLAR}, "
+            f"{HEADER_SCHOLAR_EXCERPT}, {HEADER_SCHOLAR_FULL}, or {HEADER_SCHOLAR_FULL_CAT})",
             file=sys.stderr,
         )
         sys.exit(EXIT_ERROR)

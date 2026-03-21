@@ -45,6 +45,13 @@ layout: default
       {% endunless %}
 
       <section class="page__content" itemprop="text">
+        {% if page.collection == 'publications' and page.abstract %}
+        <div class="publication__abstract">
+          <h2 class="publication__abstract-title">Abstract</h2>
+          <div class="publication__abstract-body">{{ page.abstract | markdownify }}</div>
+        </div>
+        {% endif %}
+
         {{ content }}
 
         {% if page.citation and page.paperurl and page.slidesurl and page.bibtexurl %}
