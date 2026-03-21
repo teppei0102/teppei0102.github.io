@@ -22,8 +22,15 @@ To fill **`Abstract`** from open metadata (same sources [ADS](https://ui.adsabs.
 ```bash
 python fetch_abstracts_openalex.py
 ```
-
 This queries the [OpenAlex](https://openalex.org/) API (title + year), reconstructs abstracts, and overwrites the `Abstract` column. Review results—search can occasionally mismatch a paper; fix those rows by hand or set the DOI in OpenAlex and paste the abstract. The PASJ review (`10.1093/pasj/psac015`) needed a manual correction after an automatic mismatch.
+
+As an alternative source, **`fetch_abstracts_s2.py`** fills the same **`Abstract`** column using the [Semantic Scholar Graph API](https://api.semanticscholar.org/) (open access; no API key required for moderate use). It reads `publications.csv`, requires columns **`Title`**, **`Year`**, and **`Abstract`**, and **only fills rows where `Abstract` is empty** (existing text is never overwritten). For those rows it searches by title + year, picks the best hit using a simple title token-overlap score (year mismatch lowers the score), waits **3 seconds** between requests to stay polite, and writes the fetched text into **`Abstract`**. Run from this directory:
+
+```bash
+python fetch_abstracts_s2.py
+```
+
+If no search hit or the hit has no abstract, that row is skipped; errors are printed and the script still saves the CSV. Like OpenAlex, automatic matching can be wrong—spot-check rows and fix bad matches manually.
 
 ## Jupyter Notebooks
 

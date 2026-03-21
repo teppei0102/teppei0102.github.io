@@ -11,35 +11,37 @@ redirect_from:
 
 Education
 ======
-* Ph.D in Version Control Theory, GitHub University, 2018 (expected)
-* M.S. in Jekyll, GitHub University, 2014
-* B.S. in GitHub, GitHub University, 2012
+* Ph.D in Science, Nagoya University, 2021
+* M.S. in Science, Nagoya University, 2018
+* B.S. in Science, Sophia University, 2016
 
 Work experience
 ======
-* Spring 2024: Academic Pages Collaborator
-  * GitHub University
-  * Duties includes: Updates and improvements to template
-  * Supervisor: The Users
+* August 2023 - present: Postdoctoral Researcher
+  * Tsinghua University
+  * Selected as ShuiMu Fellow
+  * Supervisor: Yi Mao
 
-* Fall 2015: Research Assistant
-  * GitHub University
-  * Duties included: Merging pull requests
-  * Supervisor: Professor Hub
-
-* Summer 2015: Research Assistant
-  * GitHub University
-  * Duties included: Tagging issues
-  * Supervisor: Professor Git
+* May 2021 - April 2023: Postdoctoral Researcher
+  * University of Melbourne
+  * JSPS overseas research fellow
+  * Supervisor: Rachel Webster
   
+* May 2019 - April 2021: Postdoctoral Researcher
+  * Nagoya University
+  * JSPS research fellowships for young scientists
+  * Supervisor: Naoshi Sugiyama
+
 Skills
 ======
-* Skill 1
-* Skill 2
-  * Sub-skill 2.1
-  * Sub-skill 2.2
-  * Sub-skill 2.3
-* Skill 3
+* Python
+* Jupyter Notebook
+* Fortran 90
+* C/C++
+* LaTeX
+* Bash
+* Git/GitHub
+* Cursor
 
 Publications
 ======
@@ -49,16 +51,24 @@ Publications
   
 Talks
 ======
+To be constructed
+
+{% if false %}
   <ul>{% for post in site.talks reversed %}
     {% include archive-single-talk-cv.html  %}
   {% endfor %}</ul>
+{% endif %}
   
 Teaching
 ======
+To be constructed
+
+{% if false %}
   <ul>{% for post in site.teaching reversed %}
-    {% include archive-single-cv.html %}
+    {% include archive-single-teaching-cv.html %}
   {% endfor %}</ul>
+{% endif %}
   
 Service and leadership
 ======
-* Currently signed in to 43 different slack teams
+* To be constructed
