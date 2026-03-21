@@ -13,14 +13,17 @@
 #    The .md file will be `YYYY-MM-DD-[url_slug].md` and the permalink will be `https://[yourdomain]/publications/YYYY-MM-DD-[url_slug]`
 import csv
 import os
+import re
 import sys
 
 # Flag to indicate an error occurred
-EXIT_ERROR = 0
+EXIT_ERROR = 1
 
 # The expected layout of the CSV / TSV file
 HEADER_LEGACY  = ['pub_date', 'title', 'venue', 'excerpt', 'citation', 'url_slug', 'paper_url', 'slides_url']
 HEADER_UPDATED = ['pub_date', 'title', 'venue', 'excerpt', 'citation', 'url_slug', 'paper_url', 'slides_url', 'category']
+# Google Scholar CSV export (Authors, Title, Publication, ...)
+HEADER_SCHOLAR = ['Authors', 'Title', 'Publication', 'Volume', 'Number', 'Pages', 'Year', 'Publisher']
 
 # YAML is very picky about how it takes a valid string, so we are replacing single and double quotes (and ampersands)
 # with their HTML encoded equivalents. This makes them look not so readable in raw format, but they are parsed and
@@ -66,19 +69,71 @@ def create_md(lines: list, layout: list):
         
         # Write the file
         md_filename = os.path.join("../_publications/", os.path.basename(md_filename))
-        with open(md_filename, 'w') as f:
+        with open(md_filename, 'w', encoding='utf-8', newline='\n') as f:
             f.write(md)
 
 def html_escape(text):
     """Produce entities within text."""
     return "".join(HTML_ESCAPE_TABLE.get(c,c) for c in text)
 
+
+def slugify(title: str) -> str:
+    """URL-safe slug from paper title."""
+    s = title.lower().strip()
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+    s = re.sub(r"-+", "-", s).strip("-")
+    return (s[:100] if s else "paper")
+
+
+def scholar_row_to_updated(row: list) -> list:
+    """Convert one Google Scholar-style row to HEADER_UPDATED row."""
+    idx = {name: i for i, name in enumerate(HEADER_SCHOLAR)}
+    authors = row[idx["Authors"]].strip()
+    title = row[idx["Title"]].strip()
+    pub = row[idx["Publication"]].strip()
+    vol = row[idx["Volume"]].strip()
+    num = row[idx["Number"]].strip()
+    pages = row[idx["Pages"]].strip()
+    year = row[idx["Year"]].strip()
+    publisher = row[idx["Publisher"]].strip()
+
+    pub_date = f"{year}-01-01" if year else "1900-01-01"
+    venue = pub
+
+    cite_bits = [authors, f'"{title}"']
+    if pub:
+        cite_bits.append(pub)
+    if vol and num:
+        cite_bits.append(f"{vol}({num})")
+    elif vol:
+        cite_bits.append(vol)
+    if pages:
+        cite_bits.append(pages)
+    if year:
+        cite_bits.append(year)
+    if publisher:
+        cite_bits.append(publisher)
+    citation = ". ".join(cite_bits)
+
+    url_slug = slugify(title)
+    return [
+        pub_date,
+        title,
+        venue,
+        "",
+        citation,
+        url_slug,
+        "",
+        "",
+        "manuscripts",
+    ]
+
 def read(filename: str) -> tuple[list, list]:
     '''Read the contents of the file, check the header and return the parsed line along with the file type.'''
 
     # Read the contents of the file
     lines = []
-    with open(filename, 'r') as file:
+    with open(filename, 'r', encoding='utf-8-sig', newline='') as file:
         delimiter = ',' if filename.endswith('.csv') else '\t'
         reader = csv.reader(file, delimiter=delimiter)
         for row in reader:
@@ -91,14 +146,38 @@ def read(filename: str) -> tuple[list, list]:
 
     # Verify the header, remove it once checked
     layout = HEADER_UPDATED
-    if HEADER_LEGACY == lines[0]:
+    header = lines[0]
+    if HEADER_LEGACY == header:
         layout = HEADER_LEGACY
-    elif HEADER_UPDATED != lines[0]:
-        print(lines[0])
-        print('The header of the file does not match the expected format', file=sys.stderr)
+    elif HEADER_UPDATED == header:
+        layout = HEADER_UPDATED
+    elif HEADER_SCHOLAR == header:
+        layout = HEADER_UPDATED
+        data = lines[1:]
+        seen_slugs: dict[str, int] = {}
+        converted = []
+        for row in data:
+            if len(row) < len(HEADER_SCHOLAR):
+                continue
+            item = scholar_row_to_updated(row)
+            slug = item[layout.index("url_slug")]
+            if slug in seen_slugs:
+                seen_slugs[slug] += 1
+                item[layout.index("url_slug")] = f"{slug}-{seen_slugs[slug]}"
+            else:
+                seen_slugs[slug] = 1
+            converted.append(item)
+        return converted, layout
+    else:
+        print(header, file=sys.stderr)
+        print(
+            "The header of the file does not match the expected format "
+            f"(expected {HEADER_LEGACY}, {HEADER_UPDATED}, or {HEADER_SCHOLAR})",
+            file=sys.stderr,
+        )
         sys.exit(EXIT_ERROR)
     lines = lines[1:]
-    
+
     # Return the lines and format
     return lines, layout
 
