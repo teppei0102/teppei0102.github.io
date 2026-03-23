@@ -24,7 +24,7 @@ author_profile: true
   {% if posts_journal.size > 0 %}
     <h2>{{ site.publication_category.manuscripts.title }}</h2><hr />
     {% for post in posts_journal reversed %}
-      {% include archive-single.html %}
+      {% include archive-single.html number=forloop.index %}
     {% endfor %}
   {% endif %}
 
@@ -32,12 +32,12 @@ author_profile: true
   {% if posts_nonref.size > 0 %}
     <h2>{{ site.publication_category.non_refereed.title }}</h2><hr />
     {% for post in posts_nonref reversed %}
-      {% include archive-single.html %}
+      {% include archive-single.html number=forloop.index %}
     {% endfor %}
   {% endif %}
 {% else %}
   {% for post in site.publications reversed %}
-    {% include archive-single.html %}
+    {% include archive-single.html number=forloop.index %}
   {% endfor %}
 {% endif %}
 
