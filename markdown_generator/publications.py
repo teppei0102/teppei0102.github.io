@@ -64,6 +64,9 @@ def create_md(lines: list, layout: list):
         if 'abstract' in layout:
             abs_raw = str(item[layout.index('abstract')]).strip()
             if abs_raw:
+                # Academic Pages テンプレはインライン数式に `\(...\)` を推奨しており、
+                # `abstract` 内の `$...$` が MathJax で解釈されないことがあるため変換する。
+                abs_raw = convert_inline_dollar_math_to_mathjax_parens(abs_raw)
                 md += "\nabstract: |\n"
                 for line in abs_raw.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
                     md += f"  {line}\n"
@@ -90,6 +93,46 @@ def create_md(lines: list, layout: list):
 def html_escape(text):
     """Produce entities within text."""
     return "".join(HTML_ESCAPE_TABLE.get(c,c) for c in text)
+
+
+def convert_inline_dollar_math_to_mathjax_parens(text: str) -> str:
+    """
+    Convert MathJax-friendly delimiters for inline math.
+
+    Academic Pages (MathJax 3) in this repo prefers:
+      inline: \\(...\\)
+      display: $$...$$ or \\[...\\]
+
+    So convert occurrences of `$...$` (single-dollar inline math) into `\\(...\\)`.
+    This function deliberately does not touch `$$...$$` display math.
+    """
+    if "$" not in text:
+        return text
+
+    # Protect display math first.
+    display_chunks: list[str] = []
+
+    def _save_display(m: re.Match) -> str:
+        display_chunks.append(m.group(0))
+        return f"@@MATHJAX_DISPLAY_{len(display_chunks)-1}@@"
+
+    protected = re.sub(r"\$\$(.+?)\$\$", _save_display, text, flags=re.DOTALL)
+
+    # Convert inline: $...$
+    # - Avoid matching display $$
+    # - Keep content as-is (may include underscores, braces, backslashes, etc.)
+    def _convert_inline(m: re.Match) -> str:
+        inner = m.group(1)
+        # 出力は「バックスラッシュ1個 + 括弧」で MathJax の inline delimiters になる。
+        return f"\\({inner}\\)"
+
+    protected = re.sub(r"(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)", _convert_inline, protected)
+
+    # Restore display math.
+    for i, chunk in enumerate(display_chunks):
+        protected = protected.replace(f"@@MATHJAX_DISPLAY_{i}@@", chunk)
+
+    return protected
 
 
 def slugify(title: str) -> str:

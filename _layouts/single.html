@@ -48,7 +48,11 @@ layout: default
         {% if page.collection == 'publications' and page.abstract %}
         <div class="publication__abstract">
           <h2 class="publication__abstract-title">Abstract</h2>
-          <div class="publication__abstract-body">{{ page.abstract | markdownify }}</div>
+          {%- comment -%}
+          `markdownify`すると Markdown の解釈が入り、数式中の `_` 等が `<em>` に変換されてしまい
+          MathJax が `$...$` を正しく解析できなくなります。数式を壊さないように素の文字列で出します。
+          {%- endcomment -%}
+          <div class="publication__abstract-body">{{ page.abstract | replace: '\n', '<br />' }}</div>
         </div>
         {% endif %}
 
