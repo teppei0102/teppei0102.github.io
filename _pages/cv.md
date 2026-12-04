@@ -17,7 +17,10 @@ Education
 
 Work experience
 ======
-* August 2023 - present: Postdoctoral Researcher
+* August 2026 - present: Project Researcher
+  * Ishigakijima Astronomical Observatory, Public Relations Center, National Astronomical Observatory of Japan (NAOJ)
+
+* August 2023 - July 2026: Postdoctoral Researcher
   * Tsinghua University
   * Selected as ShuiMu Fellow
   * Supervisor: Yi Mao
@@ -51,13 +54,9 @@ Publications
   
 Talks
 ======
-To be constructed
-
-{% if false %}
-  <ul>{% for post in site.talks reversed %}
+  <ul>{% assign talks_sorted = site.talks | sort: "date" | reverse %}{% for post in talks_sorted %}
     {% include archive-single-talk-cv.html  %}
   {% endfor %}</ul>
-{% endif %}
   
 Teaching
 ======
@@ -71,4 +70,11 @@ To be constructed
   
 Service and leadership
 ======
-* To be constructed
+Workshop organization
+
+* [SKA-Japan Science Workshop 2026](https://sites.google.com/view/ska-japan-2026), November 30 – December 1, 2026, NAOJ Mitaka Campus (hybrid)
+* [SKA-Japan Science Workshop 2026](https://sites.google.com/view/skajp-sciencebook2026), April 1–3, 2026, Nagoya University (hybrid)
+* [4th 21cm-line Mini-Workshop](https://sites.google.com/view/4th-21cm-line-mini-workshop), October 7–8, 2025, Kumamoto University
+* [SKA-Japan Science Workshop](https://sites.google.com/view/skajp-swg-workshop), December 16–17, 2024, NAOJ Mitaka Campus
+* [3rd 21cm-line Mini-Workshop](https://sites.google.com/view/3rd-21cm-line-mini-workshop), August 1–2, 2024, NAOJ Mitaka Campus
+* [2nd 21cm-line Mini-Workshop](https://sites.google.com/view/21cm-line-mini-workshop), September 19, 2023, Nagoya University (hybrid)
