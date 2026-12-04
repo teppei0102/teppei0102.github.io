@@ -334,6 +334,11 @@
     padding-left: 1.75em;
     text-indent: -1.75em;
   }
+
+  // Icons are inline-block and would inherit the negative indent, which hides the glyph
+  .author__urls li i {
+    text-indent: 0;
+  }
 }
 
 @media screen and (min-width: $sidebar-screen-min-width) {
