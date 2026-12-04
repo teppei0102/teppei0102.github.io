@@ -8,7 +8,7 @@ redirect_from:
 ---
 
 I am an observational and theoretical cosmologist.
-Since August 2026, I have been a Project Researcher at Ishigakijima Astronomical Observatory, Public Relations Center, National Astronomical Observatory of Japan (NAOJ).
+Since August 2026, I have been a Project Researcher at [Ishigakijima Astronomical Observatory](https://murikabushi.jp/), Public Relations Center, National Astronomical Observatory of Japan (NAOJ).
 Before that, I was a postdoctoral researcher at Tsinghua University (ShuiMu Fellow, Prof. Yi Mao's group), the University of Melbourne (JSPS Overseas Research Fellow), and Nagoya University (JSPS Research Fellow, DC2).
 
 Research interests
