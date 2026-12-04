@@ -30,9 +30,9 @@ Work experience
   * JSPS overseas research fellow
   * Supervisor: Rachel Webster
   
-* May 2019 - April 2021: Postdoctoral Researcher
+* April 2019 - March 2021: JSPS Research Fellow (DC2)
   * Nagoya University
-  * JSPS research fellowships for young scientists
+  * JSPS Research Fellowships for Young Scientists
   * Supervisor: Naoshi Sugiyama
 
 Skills
