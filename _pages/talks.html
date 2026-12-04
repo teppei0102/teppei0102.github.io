@@ -17,7 +17,7 @@ author_profile: true
 
 {% assign talks_sorted = site.talks | sort: "date" | reverse %}
 
-<ul class="talks-toc">
+<ul class="talks-toc" id="talks-toc">
 {% for section in talk_sections %}
   {% assign key = section | split: "|" | first %}
   {% assign heading = section | split: "|" | last %}
@@ -31,7 +31,7 @@ author_profile: true
   {% assign heading = section | split: "|" | last %}
   {% assign section_talks = talks_sorted | where: "talk_category", key %}
   {% if section_talks.size > 0 %}
-<h2 id="{{ key }}" class="talks-section">{{ heading }} <a href="#site-nav" class="talks-top" title="Back to top">&uarr;</a></h2>
+<h2 id="{{ key }}" class="talks-section">{{ heading }} <a href="#talks-toc" class="talks-top" title="Back to the section menu">&uarr;</a></h2>
     {% for post in section_talks %}
       {% include archive-single-talk.html %}
     {% endfor %}
