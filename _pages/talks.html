@@ -37,3 +37,17 @@ author_profile: true
     {% endfor %}
   {% endif %}
 {% endfor %}
+
+<script>
+  // On this page, a link to this page itself (e.g. "Talks" in the top menu) scrolls back to the top.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a || !a.href) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin === location.origin && url.pathname.replace(/\/$/, "") === location.pathname.replace(/\/$/, "") && !url.hash) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      history.replaceState(null, "", location.pathname);
+    }
+  });
+</script>
