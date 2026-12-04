@@ -243,3 +243,13 @@
     }
   }
 }
+
+/* Talks page: table of contents and section anchors below the fixed masthead */
+.talks-section {
+  scroll-margin-top: calc(#{$masthead-height} + 1em);
+}
+
+.talks-top {
+  font-size: 0.7em;
+  text-decoration: none;
+}

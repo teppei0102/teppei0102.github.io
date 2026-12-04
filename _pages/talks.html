@@ -16,12 +16,22 @@ author_profile: true
 {% assign talk_sections = "international-oral|Oral presentations at international conferences,international-poster|Poster presentations at international conferences,domestic-oral|Oral presentations at domestic conferences (in Japanese),domestic-poster|Poster presentations at domestic conferences (in Japanese),seminar|Seminars and colloquia" | split: "," %}
 
 {% assign talks_sorted = site.talks | sort: "date" | reverse %}
+
+<ul class="talks-toc">
+{% for section in talk_sections %}
+  {% assign key = section | split: "|" | first %}
+  {% assign heading = section | split: "|" | last %}
+  {% assign section_talks = talks_sorted | where: "talk_category", key %}
+  {% if section_talks.size > 0 %}<li><a href="#{{ key }}">{{ heading }}</a> ({{ section_talks.size }})</li>{% endif %}
+{% endfor %}
+</ul>
+
 {% for section in talk_sections %}
   {% assign key = section | split: "|" | first %}
   {% assign heading = section | split: "|" | last %}
   {% assign section_talks = talks_sorted | where: "talk_category", key %}
   {% if section_talks.size > 0 %}
-<h2 id="{{ key }}">{{ heading }}</h2>
+<h2 id="{{ key }}" class="talks-section">{{ heading }} <a href="#site-nav" class="talks-top" title="Back to top">&uarr;</a></h2>
     {% for post in section_talks %}
       {% include archive-single-talk.html %}
     {% endfor %}
