@@ -35,8 +35,7 @@
     {% if post.read_time %}
       <p class="page__meta"><i class="fa fa-clock" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
-    {% if post.date %}<p class="page__meta"><i class="fa fa-clock" aria-hidden="true"></i> {{ post.date | date: '%B %d, %Y' }}</p>{% endif %}
-    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description">{{post.type}}, {{ post.venue }}{% if post.location %}, {{post.location}}{% endif %}{% if post.slidesurl %} | <a href="{{ base_path }}{{ post.slidesurl }}">Slides</a>{% endif %}</p>{% endif %}
-    {% if post.excerpt %}<p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</p>{% endif %}
+    {% if post.date %}<p class="page__meta"><i class="fa fa-clock" aria-hidden="true"></i> {{ post.date | date: '%B %d, %Y' }}{% if post.end_date %} – {{ post.end_date | date: '%B %d, %Y' }}{% endif %}</p>{% endif %}
+    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description">{{post.type}}, {% if post.venue_url %}<a href="{{ post.venue_url }}">{{ post.venue }}</a>{% else %}{{ post.venue }}{% endif %}{% if post.location %}, {{post.location}}{% endif %}{% if post.slidesurl %} | <a href="{{ base_path }}{{ post.slidesurl }}">Slides</a>{% endif %}</p>{% endif %}
   </article>
 </div>
