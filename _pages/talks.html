@@ -5,14 +5,25 @@ permalink: /talks/
 author_profile: true
 ---
 
+{% include base_path %}
+
 {% if site.talkmap_link == true %}
 
 <p style="text-decoration:underline;"><a href="/talkmap.html">See a map of all the places I've given a talk!</a></p>
 
 {% endif %}
 
-To be constructed
-<!-- {% for post in site.talks reversed %}
-  {% include archive-single-talk.html %}
-{% endfor %} -->
+{% assign talk_sections = "international-oral|Oral presentations at international conferences,international-poster|Poster presentations at international conferences,domestic-oral|Oral presentations at domestic conferences (in Japanese),domestic-poster|Poster presentations at domestic conferences (in Japanese),seminar|Seminars and colloquia" | split: "," %}
 
+{% assign talks_sorted = site.talks | sort: "date" | reverse %}
+{% for section in talk_sections %}
+  {% assign key = section | split: "|" | first %}
+  {% assign heading = section | split: "|" | last %}
+  {% assign section_talks = talks_sorted | where: "talk_category", key %}
+  {% if section_talks.size > 0 %}
+<h2 id="{{ key }}">{{ heading }}</h2>
+    {% for post in section_talks %}
+      {% include archive-single-talk.html %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
