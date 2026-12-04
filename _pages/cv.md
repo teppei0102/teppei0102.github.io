@@ -18,7 +18,7 @@ Education
 Work experience
 ======
 * August 2026 - present: Project Researcher
-  * Ishigakijima Astronomical Observatory, Public Relations Center, National Astronomical Observatory of Japan (NAOJ)
+  * [Ishigakijima Astronomical Observatory](https://murikabushi.jp/), Public Relations Center, National Astronomical Observatory of Japan (NAOJ)
 
 * August 2023 - July 2026: Postdoctoral Researcher
   * Tsinghua University
